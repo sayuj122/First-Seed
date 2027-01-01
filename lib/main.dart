@@ -52,7 +52,12 @@ class _FirstSeedAppState extends State<FirstSeedApp> {
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
       darkTheme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green, brightness: Brightness.dark),
       themeMode: _themeMode,
-      home: HomeScreen(repository: widget.repository, favoritesRepository: widget.favoritesRepository),
+      home: HomeScreen(
+        repository: widget.repository,
+        favoritesRepository: widget.favoritesRepository,
+        isDarkMode: _themeMode == ThemeMode.dark,
+        onDarkModeChanged: _setDarkMode,
+      ),
     );
   }
 }

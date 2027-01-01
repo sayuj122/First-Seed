@@ -23,7 +23,7 @@ void main() {
   testWidgets('shows a header banner with the app name', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: HomeScreen(repository: repo, favoritesRepository: favRepo),
+      home: HomeScreen(repository: repo, favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}),
     ));
     await tester.pumpAndSettle();
     expect(find.text('First Seed'), findsOneWidget);
@@ -32,19 +32,20 @@ void main() {
   testWidgets('shows all 3 category options with a badge each', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: HomeScreen(repository: repo, favoritesRepository: favRepo),
+      home: HomeScreen(repository: repo, favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Vegetables'), findsOneWidget);
     expect(find.text('Fruits'), findsOneWidget);
     expect(find.text('Trees'), findsOneWidget);
-    expect(find.byType(CategoryBadge), findsNWidgets(3));
+    // 3 categories + the Favorites tile, which also uses a CategoryBadge.
+    expect(find.byType(CategoryBadge), findsNWidgets(4));
   });
 
   testWidgets("tapping Vegetables navigates to that category's plant list", (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: HomeScreen(repository: repo, favoritesRepository: favRepo),
+      home: HomeScreen(repository: repo, favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}),
     ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vegetables'));
@@ -55,7 +56,7 @@ void main() {
   testWidgets('tapping a category tile navigates even mid entrance-animation', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: HomeScreen(repository: repo, favoritesRepository: favRepo),
+      home: HomeScreen(repository: repo, favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}),
     ));
     await tester.tap(find.text('Vegetables'));
     await tester.pumpAndSettle();
@@ -66,7 +67,7 @@ void main() {
       (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: HomeScreen(repository: repo, favoritesRepository: favRepo),
+      home: HomeScreen(repository: repo, favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}),
     ));
     await tester.pumpAndSettle();
 
@@ -80,5 +81,30 @@ void main() {
     for (final color in gradient.colors) {
       expect(color.computeLuminance(), lessThanOrEqualTo(0.1833));
     }
+  });
+
+  testWidgets('shows a Favorites tile alongside the 3 categories', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: HomeScreen(repository: repo, favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Favorites'), findsOneWidget);
+  });
+
+  testWidgets('tapping the dark-mode toggle calls onDarkModeChanged with the opposite value', (tester) async {
+    bool? calledWith;
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: HomeScreen(
+        repository: repo,
+        favoritesRepository: favRepo,
+        isDarkMode: false,
+        onDarkModeChanged: (v) => calledWith = v,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.dark_mode));
+    expect(calledWith, isTrue);
   });
 }

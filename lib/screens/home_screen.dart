@@ -5,13 +5,22 @@ import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/staggered_fade_in.dart';
+import 'favorites_screen.dart';
 import 'plant_list_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.repository, required this.favoritesRepository});
+  const HomeScreen({
+    super.key,
+    required this.repository,
+    required this.favoritesRepository,
+    required this.isDarkMode,
+    required this.onDarkModeChanged,
+  });
 
   final PlantRepository repository;
   final FavoritesRepository favoritesRepository;
+  final bool isDarkMode;
+  final ValueChanged<bool> onDarkModeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +28,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _HeaderBanner(),
+            _HeaderBanner(isDarkMode: isDarkMode, onDarkModeChanged: onDarkModeChanged),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -47,6 +56,27 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  StaggeredFadeIn(
+                    index: allCategories.length,
+                    child: Card(
+                      child: ListTile(
+                        leading: const CategoryBadge(
+                          icon: Icons.favorite,
+                          colors: [Color(0xFFE57373), Color(0xFFB71C1C)],
+                        ),
+                        title: const Text('Favorites'),
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => FavoritesScreen(
+                              repository: repository,
+                              favoritesRepository: favoritesRepository,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -58,6 +88,11 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _HeaderBanner extends StatelessWidget {
+  const _HeaderBanner({required this.isDarkMode, required this.onDarkModeChanged});
+
+  final bool isDarkMode;
+  final ValueChanged<bool> onDarkModeChanged;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -70,20 +105,33 @@ class _HeaderBanner extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(
-            'First Seed',
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'First Seed',
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
+                const SizedBox(height: 4),
+                Text(
+                  'Grow something new today',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Grow something new today',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white),
+          IconButton(
+            icon: Icon(
+              isDarkMode ? Icons.light_mode : Icons.dark_mode,
+              color: Colors.white,
+            ),
+            onPressed: () => onDarkModeChanged(!isDarkMode),
           ),
         ],
       ),

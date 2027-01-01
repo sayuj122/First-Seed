@@ -763,6 +763,11 @@ git commit -m "Add FavoritesScreen"
 In `test/screens/home_screen_test.dart`: the `HiveTestEnv`/`FavoritesRepository` setup and
 `favoritesRepository: favRepo` argument already exist from Task 4 — update **every** existing
 `HomeScreen(...)` construction to also pass `isDarkMode: false, onDarkModeChanged: (_) {}`.
+Ruling (made during execution): the existing "shows all 3 category options with a badge each"
+test's `expect(find.byType(CategoryBadge), findsNWidgets(3))` must become `findsNWidgets(4)`,
+since the new Favorites tile (Step 3) also renders a `CategoryBadge` — a pre-existing test's
+count assumption changing as a direct, intended consequence of this task's own UI addition, not
+a defect.
 
 Add:
 
