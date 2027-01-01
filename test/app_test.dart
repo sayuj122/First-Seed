@@ -1,12 +1,37 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive/hive.dart';
+import 'package:first_seed/data/favorites_repository.dart';
 import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/data/settings_repository.dart';
 import 'package:first_seed/main.dart';
 import 'fixtures/sample_plants.dart';
+import 'helpers/hive_test_env.dart';
 
 void main() {
+  late HiveTestEnv env;
+
+  setUp(() async {
+    env = await HiveTestEnv.create();
+  });
+
+  tearDown(() => env.dispose());
+
+  Future<FirstSeedApp> buildApp({bool startDarkMode = false}) async {
+    final favBox = await Hive.openBox<bool>('favorites');
+    final settingsBox = await Hive.openBox('settings');
+    final settings = SettingsRepository(box: settingsBox);
+    if (startDarkMode) await settings.setDarkMode(true);
+    return FirstSeedApp(
+      repository: PlantRepository(jsonLoader: () async => samplePlantsJson),
+      favoritesRepository: FavoritesRepository(box: favBox),
+      settingsRepository: settings,
+    );
+  }
+
   testWidgets('full flow: home -> category -> plant -> planting steps', (tester) async {
-    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
-    await tester.pumpWidget(FirstSeedApp(repository: repo));
+    final app = await tester.runAsync(buildApp);
+    await tester.pumpWidget(app!);
     await tester.pumpAndSettle();
     expect(find.text('Vegetables'), findsOneWidget);
 
@@ -18,5 +43,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sow seeds 1cm deep'), findsOneWidget);
     expect(find.text('Harvest in 60-80 days'), findsOneWidget);
+  });
+
+  testWidgets('starts in dark mode when SettingsRepository already says so', (tester) async {
+    final app = await tester.runAsync(() => buildApp(startDarkMode: true));
+    await tester.pumpWidget(app!);
+    await tester.pumpAndSettle();
+    final widget = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(widget.themeMode, ThemeMode.dark);
   });
 }

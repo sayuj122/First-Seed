@@ -1,23 +1,58 @@
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
+import 'package:path_provider/path_provider.dart';
 
+import 'data/favorites_repository.dart';
 import 'data/plant_repository.dart';
+import 'data/settings_repository.dart';
 import 'screens/home_screen.dart';
 
-void main() {
-  runApp(FirstSeedApp(repository: PlantRepository()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final dir = await getApplicationDocumentsDirectory();
+  Hive.init(dir.path);
+  final favoritesBox = await Hive.openBox<bool>('favorites');
+  final settingsBox = await Hive.openBox('settings');
+
+  runApp(FirstSeedApp(
+    repository: PlantRepository(),
+    favoritesRepository: FavoritesRepository(box: favoritesBox),
+    settingsRepository: SettingsRepository(box: settingsBox),
+  ));
 }
 
-class FirstSeedApp extends StatelessWidget {
-  const FirstSeedApp({super.key, required this.repository});
+class FirstSeedApp extends StatefulWidget {
+  const FirstSeedApp({
+    super.key,
+    required this.repository,
+    required this.favoritesRepository,
+    required this.settingsRepository,
+  });
 
   final PlantRepository repository;
+  final FavoritesRepository favoritesRepository;
+  final SettingsRepository settingsRepository;
+
+  @override
+  State<FirstSeedApp> createState() => _FirstSeedAppState();
+}
+
+class _FirstSeedAppState extends State<FirstSeedApp> {
+  late ThemeMode _themeMode = widget.settingsRepository.isDarkMode ? ThemeMode.dark : ThemeMode.light;
+
+  void _setDarkMode(bool isDark) {
+    widget.settingsRepository.setDarkMode(isDark);
+    setState(() => _themeMode = isDark ? ThemeMode.dark : ThemeMode.light);
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'First Seed',
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
-      home: HomeScreen(repository: repository),
+      darkTheme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green, brightness: Brightness.dark),
+      themeMode: _themeMode,
+      home: HomeScreen(repository: widget.repository),
     );
   }
 }
