@@ -21,6 +21,15 @@
 - `FavoritesRepository`/`SettingsRepository` take an already-opened `Box`
   (or `Box<bool>`) — they never call `Hive.init`/`Hive.openBox` themselves,
   so tests can inject a box opened in a temp directory.
+- `setUp`/`tearDown` run outside `testWidgets`'s fake-async zone, so Hive's
+  real disk I/O (`HiveTestEnv.create`, `Hive.openBox`, `env.dispose`) is
+  safe there. Any Hive call awaited **directly inside** a `testWidgets`
+  body (not in `setUp`/`tearDown`) — e.g. `await favRepo.setFavorite(...)`
+  to pre-seed a favorite before `pumpWidget` — hangs until flutter_test's
+  timeout unless wrapped in `await tester.runAsync(() => ...)`. A
+  fire-and-forget call from production code inside an `onPressed` (no
+  `await`) is fine either way, since Hive's in-memory map updates
+  synchronously before the disk-flush `Future` resolves.
 
 ## Review Focus
 
@@ -312,7 +321,6 @@ Replace `test/app_test.dart`'s imports and add a new test (keep the existing ful
 updating its `FirstSeedApp(...)` call to the new constructor):
 
 ```dart
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
@@ -344,8 +352,11 @@ void main() {
     );
   }
 
+  // buildApp() does real Hive disk I/O, so it must run via tester.runAsync()
+  // inside a testWidgets body (see Global Constraints).
   testWidgets('full flow: home -> category -> plant -> planting steps', (tester) async {
-    await tester.pumpWidget(await buildApp());
+    final app = await tester.runAsync(buildApp);
+    await tester.pumpWidget(app!);
     await tester.pumpAndSettle();
     expect(find.text('Vegetables'), findsOneWidget);
 
@@ -360,10 +371,11 @@ void main() {
   });
 
   testWidgets('starts in dark mode when SettingsRepository already says so', (tester) async {
-    await tester.pumpWidget(await buildApp(startDarkMode: true));
+    final app = await tester.runAsync(() => buildApp(startDarkMode: true));
+    await tester.pumpWidget(app!);
     await tester.pumpAndSettle();
-    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app.themeMode, ThemeMode.dark);
+    final widget = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(widget.themeMode, ThemeMode.dark);
   });
 }
 ```
@@ -490,7 +502,7 @@ testWidgets('tapping the favorite icon marks a plant as favorite', (tester) asyn
 });
 
 testWidgets('shows a filled heart for a plant already favorited in an earlier session', (tester) async {
-  await favRepo.setFavorite('tomato', true);
+  await tester.runAsync(() => favRepo.setFavorite('tomato', true));
   final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
   await tester.pumpWidget(MaterialApp(
     home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
@@ -535,7 +547,7 @@ testWidgets('tapping the favorite icon marks the plant as favorite', (tester) as
 });
 
 testWidgets('shows a filled heart for a plant already favorited in an earlier session', (tester) async {
-  await favRepo.setFavorite('tomato', true);
+  await tester.runAsync(() => favRepo.setFavorite('tomato', true));
   final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
   await tester.pumpWidget(MaterialApp(
     home: PlantDetailScreen(repository: repo, plantId: 'tomato', favoritesRepository: favRepo),
@@ -614,7 +626,7 @@ void main() {
   PlantRepository plantRepo() => PlantRepository(jsonLoader: () async => samplePlantsJson);
 
   testWidgets('shows only the favorited plants', (tester) async {
-    await favRepo.setFavorite('tomato', true);
+    await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     await tester.pumpWidget(MaterialApp(
       home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
     ));
@@ -632,7 +644,7 @@ void main() {
   });
 
   testWidgets('skips a favorited id that no longer matches any plant', (tester) async {
-    await favRepo.setFavorite('does_not_exist', true);
+    await tester.runAsync(() => favRepo.setFavorite('does_not_exist', true));
     await tester.pumpWidget(MaterialApp(
       home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
     ));
@@ -641,7 +653,7 @@ void main() {
   });
 
   testWidgets('un-favoriting from this screen removes the plant immediately', (tester) async {
-    await favRepo.setFavorite('tomato', true);
+    await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     await tester.pumpWidget(MaterialApp(
       home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
     ));
@@ -655,7 +667,7 @@ void main() {
   });
 
   testWidgets('tapping a favorited plant navigates to its detail screen', (tester) async {
-    await favRepo.setFavorite('tomato', true);
+    await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     await tester.pumpWidget(MaterialApp(
       home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
     ));
