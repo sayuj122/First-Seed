@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:first_seed/widgets/animated_plant_illustration.dart';
 
 void main() {
@@ -21,13 +22,11 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('its entrance animation settles to a steady state', (tester) async {
+  testWidgets('plays the plant growth Lottie animation', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(body: AnimatedPlantIllustration()),
     ));
-    // The entrance animation is a one-shot grow-and-settle, so pumpAndSettle
-    // must terminate rather than spin forever on a repeating animation.
     await tester.pumpAndSettle();
-    expect(find.byType(CustomPaint), findsWidgets);
+    expect(find.byType(LottieBuilder), findsOneWidget);
   });
 }
