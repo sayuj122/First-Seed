@@ -1,0 +1,102 @@
+{
+  "plants": [
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "category": "vegetable",
+      "icon": "eco",
+      "description": "A fast-growing vegetable that fruits best with warm weather and steady watering.",
+      "steps": [
+        "Fill a pot or bed with loose, well-draining soil mixed with compost.",
+        "Sow seeds about 1 cm deep, or transplant a young seedling, spacing plants 40-50 cm apart.",
+        "Place in a spot that gets at least 6 hours of sunlight a day.",
+        "Water at the base every 1-2 days, keeping soil moist but not waterlogged.",
+        "Stake or cage the plant as it grows, and harvest fruits once they turn fully red, usually 60-80 days after planting."
+      ]
+    },
+    {
+      "id": "chili",
+      "name": "Chili",
+      "category": "vegetable",
+      "icon": "local_fire_department",
+      "description": "A heat-loving vegetable that rewards patience with a long harvesting season.",
+      "steps": [
+        "Start seeds indoors or in a seed tray filled with light, well-draining soil, sown 0.5 cm deep.",
+        "Keep the soil consistently moist and warm until seedlings reach 10-15 cm tall.",
+        "Transplant seedlings outdoors or into a larger pot, spacing them 30-40 cm apart, in full sun.",
+        "Water every 2-3 days, letting the topsoil dry slightly between waterings.",
+        "Pick pods once they reach full color (green, red, or yellow depending on variety), usually 75-100 days after sowing."
+      ]
+    },
+    {
+      "id": "spinach",
+      "name": "Spinach",
+      "category": "vegetable",
+      "icon": "grass",
+      "description": "A quick, cool-season leafy green that's easy to grow in containers or beds.",
+      "steps": [
+        "Loosen the soil and mix in some compost; spinach prefers cool weather and partial shade in hot climates.",
+        "Scatter seeds thinly, about 1-2 cm deep, in rows 20-30 cm apart.",
+        "Keep the soil consistently moist until seedlings emerge, usually within 5-10 days.",
+        "Thin seedlings to about 8-10 cm apart once they have their first true leaves.",
+        "Harvest outer leaves as needed starting around 30-40 days, letting the inner leaves keep growing."
+      ]
+    },
+    {
+      "id": "mango",
+      "name": "Mango",
+      "category": "fruit",
+      "icon": "local_florist",
+      "description": "A long-lived tropical fruit tree best started from a healthy grafted sapling.",
+      "steps": [
+        "Choose a sunny spot with deep, well-draining soil, away from strong winds.",
+        "Dig a hole about twice the width of the sapling's root ball and just as deep.",
+        "Place the sapling in the hole, backfill with soil mixed with compost, and water thoroughly.",
+        "Water young trees every 2-3 days for the first few months, then taper off once established.",
+        "Protect the young tree from strong sun and animals with a stake or guard, and expect first fruit in 3-5 years."
+      ]
+    },
+    {
+      "id": "guava",
+      "name": "Guava",
+      "category": "fruit",
+      "icon": "spa",
+      "description": "A hardy, fast-fruiting tree that tolerates a wide range of soils.",
+      "steps": [
+        "Pick a sunny location with well-draining soil; guava tolerates poor soil but grows best with some compost mixed in.",
+        "Dig a hole slightly larger than the sapling's root ball and place the sapling at the same depth it was in its container.",
+        "Backfill with soil, firm gently, and water well immediately after planting.",
+        "Water every 2-3 days for the first month, then reduce to weekly once the tree is established.",
+        "Prune lightly to shape the tree in its first year; guava trees often begin fruiting within 2-4 years."
+      ]
+    },
+    {
+      "id": "neem",
+      "name": "Neem",
+      "category": "tree",
+      "icon": "forest",
+      "description": "A hardy, drought-tolerant shade tree valued for its medicinal leaves.",
+      "steps": [
+        "Choose an open, sunny spot with enough room for a large canopy; neem tolerates poor and dry soil well.",
+        "Dig a hole about 45 cm wide and deep, and mix the removed soil with a little compost.",
+        "Place the sapling in the hole at the same depth as its nursery pot, backfill, and water thoroughly.",
+        "Water every 2-3 days for the first 2-3 months until the roots establish.",
+        "Once established, neem needs little care; water only during long dry spells."
+      ]
+    },
+    {
+      "id": "coconut",
+      "name": "Coconut",
+      "category": "tree",
+      "icon": "park",
+      "description": "A tropical palm that needs plenty of warmth, sun, and space to grow.",
+      "steps": [
+        "Choose a sunny, open spot with sandy, well-draining soil, ideally near the coast or in a warm climate.",
+        "Dig a hole about 1m wide and deep, and part-fill it with a mix of soil, sand, and compost.",
+        "Place the sprouted seed nut or sapling so the top is level with the ground, then backfill and water well.",
+        "Water generously every 2-3 days for the first year while the root system develops.",
+        "Keep the area around the base weed-free; coconut palms typically begin bearing fruit after 6-10 years."
+      ]
+    }
+  ]
+}
