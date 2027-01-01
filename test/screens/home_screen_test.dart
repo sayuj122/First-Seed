@@ -107,4 +107,15 @@ void main() {
     await tester.tap(find.byIcon(Icons.dark_mode));
     expect(calledWith, isTrue);
   });
+
+  testWidgets('tapping the search icon opens the search screen', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: HomeScreen(repository: repo, favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    expect(find.text('Type to search'), findsOneWidget);
+  });
 }

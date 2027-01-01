@@ -7,6 +7,7 @@ import '../widgets/category_badge.dart';
 import '../widgets/staggered_fade_in.dart';
 import 'favorites_screen.dart';
 import 'plant_list_screen.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -28,7 +29,19 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            _HeaderBanner(isDarkMode: isDarkMode, onDarkModeChanged: onDarkModeChanged),
+            _HeaderBanner(
+              isDarkMode: isDarkMode,
+              onDarkModeChanged: onDarkModeChanged,
+              onSearchTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SearchScreen(
+                    repository: repository,
+                    favoritesRepository: favoritesRepository,
+                  ),
+                ),
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -88,10 +101,15 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _HeaderBanner extends StatelessWidget {
-  const _HeaderBanner({required this.isDarkMode, required this.onDarkModeChanged});
+  const _HeaderBanner({
+    required this.isDarkMode,
+    required this.onDarkModeChanged,
+    required this.onSearchTap,
+  });
 
   final bool isDarkMode;
   final ValueChanged<bool> onDarkModeChanged;
+  final VoidCallback onSearchTap;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +143,10 @@ class _HeaderBanner extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.search, color: Colors.white),
+            onPressed: onSearchTap,
           ),
           IconButton(
             icon: Icon(
