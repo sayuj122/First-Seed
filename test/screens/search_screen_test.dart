@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:first_seed/data/favorites_repository.dart';
 import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/data/progress_repository.dart';
 import 'package:first_seed/screens/search_screen.dart';
 import '../fixtures/sample_plants.dart';
 import '../helpers/hive_test_env.dart';
@@ -10,11 +11,14 @@ import '../helpers/hive_test_env.dart';
 void main() {
   late HiveTestEnv env;
   late FavoritesRepository favRepo;
+  late ProgressRepository progressRepo;
 
   setUp(() async {
     env = await HiveTestEnv.create();
     final box = await Hive.openBox<bool>('favorites');
     favRepo = FavoritesRepository(box: box);
+    final progressBox = await Hive.openBox<bool>('progress');
+    progressRepo = ProgressRepository(box: progressBox);
   });
 
   tearDown(() => env.dispose());
@@ -23,7 +27,7 @@ void main() {
 
   testWidgets('shows a placeholder before anything is typed', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Type to search'), findsOneWidget);
@@ -31,7 +35,7 @@ void main() {
 
   testWidgets('shows matching plants as the query changes', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
 
@@ -44,7 +48,7 @@ void main() {
 
   testWidgets('shows a no-results message when nothing matches', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
 
@@ -56,7 +60,7 @@ void main() {
 
   testWidgets('clearing the query back to empty returns to the placeholder', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
 
@@ -71,7 +75,7 @@ void main() {
 
   testWidgets('tapping a result navigates to its detail screen', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
 
@@ -85,7 +89,7 @@ void main() {
 
   testWidgets('can favorite a plant directly from search results', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: SearchScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
 

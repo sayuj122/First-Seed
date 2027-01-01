@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/plant_ui.dart';
 import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
+import '../data/progress_repository.dart';
 import '../models/plant.dart';
 import '../widgets/category_badge.dart';
 
@@ -12,12 +13,14 @@ class PlantDetailScreen extends StatefulWidget {
     required this.repository,
     required this.plantId,
     required this.favoritesRepository,
+    required this.progressRepository,
     this.initialPlant,
   });
 
   final PlantRepository repository;
   final String plantId;
   final FavoritesRepository favoritesRepository;
+  final ProgressRepository progressRepository;
 
   /// When the caller already has the [Plant] in hand (e.g. from the list
   /// screen that navigated here), passing it in lets the badge render on
@@ -33,6 +36,12 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
   Plant? _plant;
   bool _loading = true;
   bool _error = false;
+
+  int get _completedSteps {
+    final plant = _plant;
+    if (plant == null) return 0;
+    return widget.progressRepository.completedCount(plant.id, plant.steps.length);
+  }
 
   @override
   void initState() {
@@ -122,10 +131,26 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
             const SizedBox(height: 16),
             Text(plant.description, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 16),
+            LinearProgressIndicator(
+              value: plant.steps.isEmpty ? 0 : _completedSteps / plant.steps.length,
+            ),
+            const SizedBox(height: 8),
+            Text('$_completedSteps of ${plant.steps.length} steps done'),
+            const SizedBox(height: 8),
             for (var i = 0; i < plant.steps.length; i++)
               ListTile(
-                leading: CircleAvatar(child: Text('${i + 1}')),
+                leading: widget.progressRepository.isStepDone(plant.id, i)
+                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    : CircleAvatar(child: Text('${i + 1}')),
                 title: Text(plant.steps[i]),
+                onTap: () {
+                  widget.progressRepository.setStepDone(
+                    plant.id,
+                    i,
+                    !widget.progressRepository.isStepDone(plant.id, i),
+                  );
+                  setState(() {});
+                },
               ),
           ],
         ),

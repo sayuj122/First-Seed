@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:first_seed/data/favorites_repository.dart';
 import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/data/progress_repository.dart';
 import 'package:first_seed/screens/favorites_screen.dart';
 import '../fixtures/sample_plants.dart';
 import '../helpers/hive_test_env.dart';
@@ -10,11 +11,14 @@ import '../helpers/hive_test_env.dart';
 void main() {
   late HiveTestEnv env;
   late FavoritesRepository favRepo;
+  late ProgressRepository progressRepo;
 
   setUp(() async {
     env = await HiveTestEnv.create();
     final box = await Hive.openBox<bool>('favorites');
     favRepo = FavoritesRepository(box: box);
+    final progressBox = await Hive.openBox<bool>('progress');
+    progressRepo = ProgressRepository(box: progressBox);
   });
 
   tearDown(() => env.dispose());
@@ -24,7 +28,7 @@ void main() {
   testWidgets('shows only the favorited plants', (tester) async {
     await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     await tester.pumpWidget(MaterialApp(
-      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Tomato'), findsOneWidget);
@@ -33,7 +37,7 @@ void main() {
 
   testWidgets('shows an empty message when nothing is favorited', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text('No favorites yet.'), findsOneWidget);
@@ -42,7 +46,7 @@ void main() {
   testWidgets('skips a favorited id that no longer matches any plant', (tester) async {
     await tester.runAsync(() => favRepo.setFavorite('does_not_exist', true));
     await tester.pumpWidget(MaterialApp(
-      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text('No favorites yet.'), findsOneWidget);
@@ -51,7 +55,7 @@ void main() {
   testWidgets('un-favoriting from this screen removes the plant immediately', (tester) async {
     await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     await tester.pumpWidget(MaterialApp(
-      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Tomato'), findsOneWidget);
@@ -65,7 +69,7 @@ void main() {
   testWidgets('tapping a favorited plant navigates to its detail screen', (tester) async {
     await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     await tester.pumpWidget(MaterialApp(
-      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tomato'));
@@ -77,7 +81,7 @@ void main() {
       (tester) async {
     await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     await tester.pumpWidget(MaterialApp(
-      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
+      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tomato'));

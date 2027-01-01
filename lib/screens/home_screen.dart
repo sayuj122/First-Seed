@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/plant_ui.dart';
 import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
+import '../data/progress_repository.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/staggered_fade_in.dart';
 import 'favorites_screen.dart';
@@ -14,12 +15,14 @@ class HomeScreen extends StatelessWidget {
     super.key,
     required this.repository,
     required this.favoritesRepository,
+    required this.progressRepository,
     required this.isDarkMode,
     required this.onDarkModeChanged,
   });
 
   final PlantRepository repository;
   final FavoritesRepository favoritesRepository;
+  final ProgressRepository progressRepository;
   final bool isDarkMode;
   final ValueChanged<bool> onDarkModeChanged;
 
@@ -38,6 +41,7 @@ class HomeScreen extends StatelessWidget {
                   builder: (_) => SearchScreen(
                     repository: repository,
                     favoritesRepository: favoritesRepository,
+                    progressRepository: progressRepository,
                   ),
                 ),
               ),
@@ -63,6 +67,7 @@ class HomeScreen extends StatelessWidget {
                                 repository: repository,
                                 category: category,
                                 favoritesRepository: favoritesRepository,
+                                progressRepository: progressRepository,
                               ),
                             ),
                           ),
@@ -84,6 +89,7 @@ class HomeScreen extends StatelessWidget {
                             builder: (_) => FavoritesScreen(
                               repository: repository,
                               favoritesRepository: favoritesRepository,
+                              progressRepository: progressRepository,
                             ),
                           ),
                         ),

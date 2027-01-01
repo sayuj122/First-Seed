@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:first_seed/data/favorites_repository.dart';
 import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/data/progress_repository.dart';
 import 'package:first_seed/data/settings_repository.dart';
 import 'package:first_seed/main.dart';
 import 'fixtures/sample_plants.dart';
@@ -20,12 +21,14 @@ void main() {
   Future<FirstSeedApp> buildApp({bool startDarkMode = false}) async {
     final favBox = await Hive.openBox<bool>('favorites');
     final settingsBox = await Hive.openBox('settings');
+    final progressBox = await Hive.openBox<bool>('progress');
     final settings = SettingsRepository(box: settingsBox);
     if (startDarkMode) await settings.setDarkMode(true);
     return FirstSeedApp(
       repository: PlantRepository(jsonLoader: () async => samplePlantsJson),
       favoritesRepository: FavoritesRepository(box: favBox),
       settingsRepository: settings,
+      progressRepository: ProgressRepository(box: progressBox),
     );
   }
 

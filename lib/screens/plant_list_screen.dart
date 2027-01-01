@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/plant_ui.dart';
 import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
+import '../data/progress_repository.dart';
 import '../models/plant.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/staggered_fade_in.dart';
@@ -14,11 +15,13 @@ class PlantListScreen extends StatefulWidget {
     required this.repository,
     required this.category,
     required this.favoritesRepository,
+    required this.progressRepository,
   });
 
   final PlantRepository repository;
   final String category;
   final FavoritesRepository favoritesRepository;
+  final ProgressRepository progressRepository;
 
   @override
   State<PlantListScreen> createState() => _PlantListScreenState();
@@ -116,6 +119,7 @@ class _PlantListScreenState extends State<PlantListScreen> {
                         plantId: plant.id,
                         initialPlant: plant,
                         favoritesRepository: widget.favoritesRepository,
+                        progressRepository: widget.progressRepository,
                       ),
                     ),
                   );

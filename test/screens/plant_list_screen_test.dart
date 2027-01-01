@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:first_seed/data/favorites_repository.dart';
 import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/data/progress_repository.dart';
 import 'package:first_seed/screens/plant_list_screen.dart';
 import 'package:first_seed/widgets/category_badge.dart';
 import '../fixtures/sample_plants.dart';
@@ -11,11 +12,14 @@ import '../helpers/hive_test_env.dart';
 void main() {
   late HiveTestEnv env;
   late FavoritesRepository favRepo;
+  late ProgressRepository progressRepo;
 
   setUp(() async {
     env = await HiveTestEnv.create();
     final box = await Hive.openBox<bool>('favorites');
     favRepo = FavoritesRepository(box: box);
+    final progressBox = await Hive.openBox<bool>('progress');
+    progressRepo = ProgressRepository(box: progressBox);
   });
 
   tearDown(() => env.dispose());
@@ -23,7 +27,7 @@ void main() {
   testWidgets('shows a loading indicator before plants load', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
@@ -31,7 +35,7 @@ void main() {
   testWidgets('lists every plant in the given category', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Tomato'), findsOneWidget);
@@ -41,7 +45,7 @@ void main() {
   testWidgets('shows an empty message for a category with no plants', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'tree', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'tree', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text('No plants yet in this category.'), findsOneWidget);
@@ -50,7 +54,7 @@ void main() {
   testWidgets('shows an error message when loading plants fails', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => 'not valid json');
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.text("Couldn't load plants."), findsOneWidget);
@@ -59,7 +63,7 @@ void main() {
   testWidgets('tapping a plant navigates to its detail screen', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tomato'));
@@ -70,7 +74,7 @@ void main() {
   testWidgets('shows a gradient badge with a Hero tag matching the plant id', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.byType(CategoryBadge), findsOneWidget);
@@ -80,7 +84,7 @@ void main() {
   testWidgets('tapping the favorite icon marks a plant as favorite', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(favRepo.isFavorite('tomato'), isFalse);
@@ -94,7 +98,7 @@ void main() {
     await tester.runAsync(() => favRepo.setFavorite('tomato', true));
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.favorite), findsOneWidget);
@@ -103,7 +107,7 @@ void main() {
   testWidgets('a favorite toggled on the detail screen still shows updated after popping back', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
-      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo),
+      home: PlantListScreen(repository: repo, category: 'vegetable', favoritesRepository: favRepo, progressRepository: progressRepo),
     ));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tomato'));

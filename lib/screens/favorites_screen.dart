@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/plant_ui.dart';
 import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
+import '../data/progress_repository.dart';
 import '../models/plant.dart';
 import '../widgets/category_badge.dart';
 import '../widgets/staggered_fade_in.dart';
@@ -13,10 +14,12 @@ class FavoritesScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.favoritesRepository,
+    required this.progressRepository,
   });
 
   final PlantRepository repository;
   final FavoritesRepository favoritesRepository;
+  final ProgressRepository progressRepository;
 
   @override
   State<FavoritesScreen> createState() => _FavoritesScreenState();
@@ -107,6 +110,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                         plantId: plant.id,
                         initialPlant: plant,
                         favoritesRepository: widget.favoritesRepository,
+                        progressRepository: widget.progressRepository,
                       ),
                     ),
                   );

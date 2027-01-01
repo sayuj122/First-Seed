@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../constants/plant_ui.dart';
 import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
+import '../data/progress_repository.dart';
 import '../models/plant.dart';
 import '../widgets/category_badge.dart';
 import 'plant_detail_screen.dart';
@@ -12,10 +13,12 @@ class SearchScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.favoritesRepository,
+    required this.progressRepository,
   });
 
   final PlantRepository repository;
   final FavoritesRepository favoritesRepository;
+  final ProgressRepository progressRepository;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -91,6 +94,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     plantId: plant.id,
                     initialPlant: plant,
                     favoritesRepository: widget.favoritesRepository,
+                    progressRepository: widget.progressRepository,
                   ),
                 ),
               );
