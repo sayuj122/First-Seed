@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:first_seed/data/plant_repository.dart';
 import 'package:first_seed/screens/plant_list_screen.dart';
+import 'package:first_seed/widgets/category_badge.dart';
 import '../fixtures/sample_plants.dart';
 
 void main() {
@@ -50,5 +51,15 @@ void main() {
     await tester.tap(find.text('Tomato'));
     await tester.pumpAndSettle();
     expect(find.text('Sow seeds 1cm deep'), findsOneWidget);
+  });
+
+  testWidgets('shows a gradient badge with a Hero tag matching the plant id', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantListScreen(repository: repo, category: 'vegetable'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryBadge), findsOneWidget);
+    expect(tester.widget<Hero>(find.byType(Hero)).tag, 'plant-icon-tomato');
   });
 }

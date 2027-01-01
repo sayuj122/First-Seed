@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../constants/plant_ui.dart';
 import '../data/plant_repository.dart';
 import '../models/plant.dart';
+import '../widgets/category_badge.dart';
+import '../widgets/staggered_fade_in.dart';
 import 'plant_detail_screen.dart';
 
 class PlantListScreen extends StatefulWidget {
@@ -78,16 +80,24 @@ class _PlantListScreenState extends State<PlantListScreen> {
       body: ListView(
         children: [
           for (final plant in plants)
-            ListTile(
-              leading: Icon(plantIconFor(plant.icon)),
-              title: Text(plant.name),
-              subtitle: Text(plant.description),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => PlantDetailScreen(
-                    repository: widget.repository,
-                    plantId: plant.id,
+            StaggeredFadeIn(
+              index: plants.indexOf(plant),
+              child: ListTile(
+                leading: CategoryBadge(
+                  icon: plantIconFor(plant.icon),
+                  colors: categoryGradients[plant.category] ?? categoryGradients['vegetable']!,
+                  size: 48,
+                  heroTag: 'plant-icon-${plant.id}',
+                ),
+                title: Text(plant.name),
+                subtitle: Text(plant.description),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PlantDetailScreen(
+                      repository: widget.repository,
+                      plantId: plant.id,
+                    ),
                   ),
                 ),
               ),
