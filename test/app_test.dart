@@ -32,9 +32,21 @@ void main() {
     );
   }
 
-  testWidgets('full flow: home -> category -> plant -> planting steps', (tester) async {
+  testWidgets('shows the welcome screen first, with a Start planting button', (tester) async {
     final app = await tester.runAsync(buildApp);
     await tester.pumpWidget(app!);
+    await tester.pumpAndSettle();
+    expect(find.text('First Seed'), findsOneWidget);
+    expect(find.text('Start planting'), findsOneWidget);
+    expect(find.text('Vegetables'), findsNothing);
+  });
+
+  testWidgets('full flow: welcome -> home -> category -> plant -> planting steps', (tester) async {
+    final app = await tester.runAsync(buildApp);
+    await tester.pumpWidget(app!);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Start planting'));
     await tester.pumpAndSettle();
     expect(find.text('Vegetables'), findsOneWidget);
 

@@ -6,7 +6,7 @@ import 'data/favorites_repository.dart';
 import 'data/plant_repository.dart';
 import 'data/progress_repository.dart';
 import 'data/settings_repository.dart';
-import 'screens/home_screen.dart';
+import 'screens/welcome_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -57,7 +57,7 @@ class _FirstSeedAppState extends State<FirstSeedApp> {
       theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
       darkTheme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green, brightness: Brightness.dark),
       themeMode: _themeMode,
-      home: HomeScreen(
+      home: WelcomeScreen(
         repository: widget.repository,
         favoritesRepository: widget.favoritesRepository,
         progressRepository: widget.progressRepository,
