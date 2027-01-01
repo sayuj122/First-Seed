@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:first_seed/data/plant_repository.dart';
 import 'package:first_seed/screens/plant_detail_screen.dart';
+import 'package:first_seed/widgets/category_badge.dart';
 import '../fixtures/sample_plants.dart';
 
 void main() {
@@ -54,5 +55,25 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('Plant not found.'), findsOneWidget);
+  });
+
+  testWidgets('shows a large badge with a Hero tag matching the list screen', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'tomato'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryBadge), findsOneWidget);
+    expect(tester.widget<Hero>(find.byType(Hero)).tag, 'plant-icon-tomato');
+  });
+
+  testWidgets('renders no badge or Hero in the not-found state', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'does_not_exist'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(CategoryBadge), findsNothing);
+    expect(find.byType(Hero), findsNothing);
   });
 }

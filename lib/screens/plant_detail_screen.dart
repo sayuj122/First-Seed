@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../constants/plant_ui.dart';
 import '../data/plant_repository.dart';
 import '../models/plant.dart';
+import '../widgets/category_badge.dart';
 
 class PlantDetailScreen extends StatefulWidget {
   const PlantDetailScreen({
@@ -76,6 +78,15 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Center(
+              child: CategoryBadge(
+                icon: plantIconFor(plant.icon),
+                colors: categoryGradients[plant.category] ?? categoryGradients['vegetable']!,
+                size: 96,
+                heroTag: 'plant-icon-${plant.id}',
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(plant.description, style: Theme.of(context).textTheme.bodyLarge),
             const SizedBox(height: 16),
             for (var i = 0; i < plant.steps.length; i++)
