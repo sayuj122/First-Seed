@@ -862,3 +862,40 @@ git commit -m "Add Favorites tile and dark-mode toggle to Home screen"
   test before fixing; (2) `PlantListScreen`'s Review Focus item 1 scenario genuinely failed
   before `onTap` was made to `await Navigator.push(...)` and rebuild on return — reproduced as
   a real test failure, not just a theoretical risk.
+
+## Final Review
+
+Fresh reviewer (Opus) on the whole branch, range `0854b1a..e4188ef`. Ran `flutter test` (65/65
+passed) and `flutter analyze` (no issues) independently before reviewing.
+
+**Fixed (Important):** `FavoritesScreen`'s own `onTap` had the identical staleness bug as
+Review Focus item 1, just on its own navigation into `PlantDetailScreen` instead of
+`PlantListScreen`'s — un-favoriting from the detail screen left the plant still listed (with a
+filled heart) on `FavoritesScreen` after popping back, since nothing rebuilt that screen on
+return either. Reproduced as a failing test
+("un-favoriting from the detail screen updates this list after popping back"), then fixed with
+the same `await Navigator.push(...)` + `if (mounted) setState(() {})` pattern. RED→GREEN,
+full suite 66/66 green after the fix.
+
+**Deferred minors** (not fixed — recorded for a later pass, not this phase):
+- `main.dart`'s Hive/`path_provider` startup calls aren't wrapped in error handling; a storage
+  failure would currently prevent the app from opening at all.
+- Favorite/dark-mode writes are fire-and-forget with no error handling; a failed write would
+  leave the UI showing a state that wasn't actually saved.
+- The new favorite/dark-mode `IconButton`s have no `tooltip:` for accessibility.
+- No end-to-end test exercises `_setDarkMode` actually switching `FirstSeedApp`'s theme and
+  persisting it (existing tests cover a stubbed callback and start-up state only).
+- `favorites_repository_test.dart`'s "persist across instances" test shares one open box
+  between two repository instances, so it would pass even without a real disk write — it should
+  close and reopen Hive to prove persistence.
+- The design doc describes `favoriteIds` as `ValueListenable`-backed; the implementation (matching
+  the plan) returns a plain `List<String>` instead. A reactive box would make the
+  "rebuild on return" pattern used three times in this phase unnecessary for future screens —
+  worth considering before My Garden adds more navigation paths over shared Hive state.
+- The favorite-toggle `IconButton` is duplicated across 3 screens; a small shared widget would
+  also centralize the missing tooltip/error-handling fixes above.
+
+**Ruling:** web support (a `web/` folder exists, but `path_provider`'s documents-directory call
+doesn't support it) is out of scope — the design doc scopes storage to "a real device", and this
+phase's Non-goals already exclude platforms beyond Android-first. Not fixed, not tested; a future
+phase targeting web would need to address it.

@@ -72,4 +72,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sow seeds 1cm deep'), findsOneWidget);
   });
+
+  testWidgets('un-favoriting from the detail screen updates this list after popping back',
+      (tester) async {
+    await tester.runAsync(() => favRepo.setFavorite('tomato', true));
+    await tester.pumpWidget(MaterialApp(
+      home: FavoritesScreen(repository: plantRepo(), favoritesRepository: favRepo),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tomato'));
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() => tester.tap(find.byIcon(Icons.favorite)));
+    await tester.pump();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Tomato'), findsNothing);
+    expect(find.text('No favorites yet.'), findsOneWidget);
+  });
 }

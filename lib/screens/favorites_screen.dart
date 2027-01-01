@@ -98,17 +98,22 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     setState(() {});
                   },
                 ),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PlantDetailScreen(
-                      repository: widget.repository,
-                      plantId: plant.id,
-                      initialPlant: plant,
-                      favoritesRepository: widget.favoritesRepository,
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PlantDetailScreen(
+                        repository: widget.repository,
+                        plantId: plant.id,
+                        initialPlant: plant,
+                        favoritesRepository: widget.favoritesRepository,
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                  // The plant may have been un-favorited on the detail
+                  // screen; rebuild so this list drops it on return.
+                  if (mounted) setState(() {});
+                },
               ),
             ),
         ],
