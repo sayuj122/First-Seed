@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/screens/plant_detail_screen.dart';
+import '../fixtures/sample_plants.dart';
+
+void main() {
+  testWidgets('shows a loading indicator before the plant loads', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'tomato'),
+    ));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('shows the plant name, description, and all steps once loaded', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'tomato'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Tomato'), findsWidgets);
+    expect(find.text('A common garden vegetable.'), findsOneWidget);
+    expect(find.text('Sow seeds 1cm deep'), findsOneWidget);
+    expect(find.text('Water daily'), findsOneWidget);
+    expect(find.text('Harvest in 60-80 days'), findsOneWidget);
+  });
+
+  testWidgets('shows a not-found message for an unknown plant id', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'does_not_exist'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Plant not found.'), findsOneWidget);
+  });
+}

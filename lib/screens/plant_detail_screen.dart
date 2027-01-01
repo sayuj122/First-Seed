@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+
+import '../data/plant_repository.dart';
+import '../models/plant.dart';
+
+class PlantDetailScreen extends StatefulWidget {
+  const PlantDetailScreen({
+    super.key,
+    required this.repository,
+    required this.plantId,
+  });
+
+  final PlantRepository repository;
+  final String plantId;
+
+  @override
+  State<PlantDetailScreen> createState() => _PlantDetailScreenState();
+}
+
+class _PlantDetailScreenState extends State<PlantDetailScreen> {
+  Plant? _plant;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.repository.getPlantById(widget.plantId).then((plant) {
+      if (!mounted) return;
+      setState(() {
+        _plant = plant;
+        _loading = false;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Plant')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final plant = _plant;
+    if (plant == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Plant')),
+        body: const Center(child: Text('Plant not found.')),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(plant.name)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(plant.description, style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 16),
+          for (var i = 0; i < plant.steps.length; i++)
+            ListTile(
+              leading: CircleAvatar(child: Text('${i + 1}')),
+              title: Text(plant.steps[i]),
+            ),
+        ],
+      ),
+    );
+  }
+}
