@@ -14,6 +14,12 @@ const Map<String, IconData> categoryIcons = {
   'tree': Icons.park,
 };
 
+const Map<String, List<Color>> categoryGradients = {
+  'vegetable': [Color(0xFF81C784), Color(0xFF2E7D32)],
+  'fruit': [Color(0xFFFFB74D), Color(0xFFEF6C00)],
+  'tree': [Color(0xFFA1887F), Color(0xFF4E342E)],
+};
+
 const Map<String, IconData> _plantIconMap = {
   'eco': Icons.eco,
   'local_fire_department': Icons.local_fire_department,
