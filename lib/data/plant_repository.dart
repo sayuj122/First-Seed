@@ -39,6 +39,13 @@ class PlantRepository {
     return plants.where((plant) => plant.category == category).toList();
   }
 
+  Future<List<Plant>> search(String query) async {
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty) return [];
+    final plants = await loadAll();
+    return plants.where((plant) => plant.name.toLowerCase().contains(trimmed)).toList();
+  }
+
   Future<Plant?> getPlantById(String id) async {
     final plants = await loadAll();
     for (final plant in plants) {

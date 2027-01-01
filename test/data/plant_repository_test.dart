@@ -55,4 +55,28 @@ void main() {
     final repo = PlantRepository(jsonLoader: () async => 'not valid json');
     expect(repo.loadAll(), throwsFormatException);
   });
+
+  test('search matches plant names case-insensitively', () async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    final results = await repo.search('mango');
+    expect(results.map((p) => p.id), ['mango']);
+  });
+
+  test('search matches a substring anywhere in the name', () async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    final results = await repo.search('AT');
+    expect(results.map((p) => p.id), ['tomato']);
+  });
+
+  test('search returns an empty list for an empty query', () async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    final results = await repo.search('');
+    expect(results, isEmpty);
+  });
+
+  test('search returns an empty list when nothing matches', () async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    final results = await repo.search('xyz');
+    expect(results, isEmpty);
+  });
 }
