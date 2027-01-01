@@ -8,7 +8,11 @@ plugins {
 android {
     namespace = "com.firstseed.first_seed"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Pinned to the highest version a plugin requires (path_provider_android
+    // needs 27.0.12077973); NDKs are backward compatible, so this also covers
+    // flutter.ndkVersion's lower default and avoids Gradle re-resolving NDKs
+    // on every build.
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
