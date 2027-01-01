@@ -62,7 +62,7 @@ class _HeaderBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF81C784), Color(0xFF2E7D32)],
+          colors: [Color(0xFF1B5E20), Color(0xFF0D3B12)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -80,7 +80,7 @@ class _HeaderBanner extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             'Grow something new today',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white70),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white),
           ),
         ],
       ),

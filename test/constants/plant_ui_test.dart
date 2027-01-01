@@ -33,10 +33,18 @@ void main() {
     }
   });
 
-  test('every category gradient is dark enough for a white icon to stay legible', () {
+  test('every category gradient is dark enough for a white icon to stay legible at its center', () {
+    // A badge's icon sits at the gradient's midpoint, not its lighter edge.
+    // luminance <= 0.3 keeps white-on-background contrast at or above 3:1,
+    // the WCAG minimum for graphics/icons.
     for (final category in allCategories) {
-      final darker = categoryGradients[category]!.last;
-      expect(darker.computeLuminance(), lessThan(0.5));
+      final gradient = categoryGradients[category]!;
+      final midpoint = Color.lerp(gradient.first, gradient.last, 0.5)!;
+      expect(
+        midpoint.computeLuminance(),
+        lessThanOrEqualTo(0.3),
+        reason: '$category gradient midpoint is too light for a white icon',
+      );
     }
   });
 

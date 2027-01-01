@@ -97,6 +97,7 @@ class _PlantListScreenState extends State<PlantListScreen> {
                     builder: (_) => PlantDetailScreen(
                       repository: widget.repository,
                       plantId: plant.id,
+                      initialPlant: plant,
                     ),
                   ),
                 ),

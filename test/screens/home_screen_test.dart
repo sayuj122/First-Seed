@@ -39,4 +39,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tomato'), findsOneWidget);
   });
+
+  testWidgets('header banner background is dark enough for white text to read at 4.5:1',
+      (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(home: HomeScreen(repository: repo)));
+    await tester.pumpAndSettle();
+
+    final containers = tester.widgetList<Container>(find.byType(Container));
+    final banner = containers.firstWhere(
+      (c) => c.decoration is BoxDecoration && (c.decoration as BoxDecoration).shape != BoxShape.circle,
+    );
+    final gradient = (banner.decoration as BoxDecoration).gradient as LinearGradient;
+    // luminance <= 0.1833 keeps white-text contrast at or above the WCAG AA
+    // minimum of 4.5:1 for normal text, at every stop of the gradient.
+    for (final color in gradient.colors) {
+      expect(color.computeLuminance(), lessThanOrEqualTo(0.1833));
+    }
+  });
 }

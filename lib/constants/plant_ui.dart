@@ -15,8 +15,8 @@ const Map<String, IconData> categoryIcons = {
 };
 
 const Map<String, List<Color>> categoryGradients = {
-  'vegetable': [Color(0xFF81C784), Color(0xFF2E7D32)],
-  'fruit': [Color(0xFFFFB74D), Color(0xFFEF6C00)],
+  'vegetable': [Color(0xFF5AA65E), Color(0xFF1B5E20)],
+  'fruit': [Color(0xFFE68A00), Color(0xFF8F4E00)],
   'tree': [Color(0xFFA1887F), Color(0xFF4E342E)],
 };
 

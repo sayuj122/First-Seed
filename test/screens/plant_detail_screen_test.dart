@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/models/plant.dart';
 import 'package:first_seed/screens/plant_detail_screen.dart';
 import 'package:first_seed/widgets/category_badge.dart';
 import '../fixtures/sample_plants.dart';
+
+const _tomato = Plant(
+  id: 'tomato',
+  name: 'Tomato',
+  category: 'vegetable',
+  icon: 'eco',
+  description: 'A common garden vegetable.',
+  steps: ['Sow seeds 1cm deep', 'Water daily', 'Harvest in 60-80 days'],
+);
 
 void main() {
   testWidgets('shows a loading indicator before the plant loads', (tester) async {
@@ -75,5 +85,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CategoryBadge), findsNothing);
     expect(find.byType(Hero), findsNothing);
+  });
+
+  testWidgets(
+      'shows the badge on the very first frame when given an initialPlant, '
+      'so the Hero has a partner to animate to on push', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'tomato', initialPlant: _tomato),
+    ));
+    // Deliberately no pumpAndSettle: this is the very first frame, the one
+    // Flutter's Hero flight matches against when the route is pushed.
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(CategoryBadge), findsOneWidget);
+    expect(tester.widget<Hero>(find.byType(Hero)).tag, 'plant-icon-tomato');
   });
 }

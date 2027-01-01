@@ -10,10 +10,17 @@ class PlantDetailScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.plantId,
+    this.initialPlant,
   });
 
   final PlantRepository repository;
   final String plantId;
+
+  /// When the caller already has the [Plant] in hand (e.g. from the list
+  /// screen that navigated here), passing it in lets the badge render on
+  /// the very first frame, which is what a Hero flight needs to find its
+  /// partner when the route is pushed.
+  final Plant? initialPlant;
 
   @override
   State<PlantDetailScreen> createState() => _PlantDetailScreenState();
@@ -27,7 +34,13 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    final initialPlant = widget.initialPlant;
+    if (initialPlant != null) {
+      _plant = initialPlant;
+      _loading = false;
+    } else {
+      _load();
+    }
   }
 
   Future<void> _load() async {
