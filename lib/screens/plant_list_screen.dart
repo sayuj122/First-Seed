@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+
+import '../constants/plant_ui.dart';
+import '../data/plant_repository.dart';
+import '../models/plant.dart';
+import 'plant_detail_screen.dart';
+
+class PlantListScreen extends StatefulWidget {
+  const PlantListScreen({
+    super.key,
+    required this.repository,
+    required this.category,
+  });
+
+  final PlantRepository repository;
+  final String category;
+
+  @override
+  State<PlantListScreen> createState() => _PlantListScreenState();
+}
+
+class _PlantListScreenState extends State<PlantListScreen> {
+  List<Plant>? _plants;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.repository.getPlantsByCategory(widget.category).then((plants) {
+      if (!mounted) return;
+      setState(() {
+        _plants = plants;
+        _loading = false;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = categoryDisplayNames[widget.category] ?? widget.category;
+
+    if (_loading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final plants = _plants ?? [];
+    if (plants.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: const Center(child: Text('No plants yet in this category.')),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: ListView(
+        children: [
+          for (final plant in plants)
+            ListTile(
+              leading: Icon(plantIconFor(plant.icon)),
+              title: Text(plant.name),
+              subtitle: Text(plant.description),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PlantDetailScreen(
+                    repository: widget.repository,
+                    plantId: plant.id,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

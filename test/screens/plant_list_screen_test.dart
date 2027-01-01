@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:first_seed/data/plant_repository.dart';
+import 'package:first_seed/screens/plant_list_screen.dart';
+import '../fixtures/sample_plants.dart';
+
+void main() {
+  testWidgets('shows a loading indicator before plants load', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantListScreen(repository: repo, category: 'vegetable'),
+    ));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
+
+  testWidgets('lists every plant in the given category', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantListScreen(repository: repo, category: 'vegetable'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Tomato'), findsOneWidget);
+    expect(find.text('Mango'), findsNothing);
+  });
+
+  testWidgets('shows an empty message for a category with no plants', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantListScreen(repository: repo, category: 'tree'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('No plants yet in this category.'), findsOneWidget);
+  });
+
+  testWidgets('tapping a plant navigates to its detail screen', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantListScreen(repository: repo, category: 'vegetable'),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tomato'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sow seeds 1cm deep'), findsOneWidget);
+  });
+}
