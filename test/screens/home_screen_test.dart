@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:first_seed/data/favorites_repository.dart';
 import 'package:first_seed/data/plant_repository.dart';
 import 'package:first_seed/screens/home_screen.dart';

@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 /// Points Hive at a fresh temp directory so each test is isolated from
 /// every other test and from the real app's data.

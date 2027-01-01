@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:first_seed/data/settings_repository.dart';
 import '../helpers/hive_test_env.dart';
 

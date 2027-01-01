@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 class FavoritesRepository {
   FavoritesRepository({required Box<bool> box}) : _box = box;

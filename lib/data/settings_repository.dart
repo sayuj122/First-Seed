@@ -1,4 +1,4 @@
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 class SettingsRepository {
   SettingsRepository({required Box box}) : _box = box;
