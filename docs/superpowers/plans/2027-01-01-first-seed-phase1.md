@@ -23,13 +23,27 @@
   so tests can inject a box opened in a temp directory.
 - `setUp`/`tearDown` run outside `testWidgets`'s fake-async zone, so Hive's
   real disk I/O (`HiveTestEnv.create`, `Hive.openBox`, `env.dispose`) is
-  safe there. Any Hive call awaited **directly inside** a `testWidgets`
-  body (not in `setUp`/`tearDown`) — e.g. `await favRepo.setFavorite(...)`
-  to pre-seed a favorite before `pumpWidget` — hangs until flutter_test's
-  timeout unless wrapped in `await tester.runAsync(() => ...)`. A
-  fire-and-forget call from production code inside an `onPressed` (no
-  `await`) is fine either way, since Hive's in-memory map updates
-  synchronously before the disk-flush `Future` resolves.
+  safe there. Any code that triggers real Hive disk I/O **inside** a
+  `testWidgets` body — whether awaited directly (e.g.
+  `await favRepo.setFavorite(...)` to pre-seed a favorite before
+  `pumpWidget`) or fired fire-and-forget by production code in response to
+  a `tester.tap(...)` (e.g. an `onPressed` that calls
+  `favoritesRepository.setFavorite(...)` without awaiting it) — hangs for
+  flutter_test's full default timeout during the test's teardown/settling
+  check, confirmed by reproducing it directly. Fix: wrap the triggering
+  call in `await tester.runAsync(() => ...)` — `await favRepo.setFavorite(...)`
+  becomes `await tester.runAsync(() => favRepo.setFavorite(...))`, and
+  `await tester.tap(find.byIcon(...))` becomes
+  `await tester.runAsync(() => tester.tap(find.byIcon(...)))`. In real
+  (non-test) use this fire-and-forget pattern is fine, since there is no
+  fake-async zone to hang in.
+- Popping back from a pushed route does **not** itself rebuild the screen
+  that pushed it, even though that screen's `isFavorite(...)` check reads
+  live repository state at build time — confirmed by reproducing the
+  Review Focus item 1 scenario as a real test failure. `PlantListScreen`'s
+  `onTap` must `await Navigator.push(...)` and call `setState(() {})`
+  (`if (mounted)`) once it returns, so the row's favorite icon refreshes
+  after a toggle made on the detail screen.
 
 ## Review Focus
 
@@ -485,6 +499,17 @@ In both test files: add `import 'package:hive/hive.dart';`, `import 'package:fir
 **every** existing `PlantListScreen(...)`/`PlantDetailScreen(...)` construction in each file to also pass
 `favoritesRepository: favRepo`.
 
+Ruling (made during execution): `PlantListScreen` is also constructed by `HomeScreen`
+(`lib/screens/home_screen.dart`), which has no `FavoritesRepository` to forward until Task 6's
+UI work lands. Since `favoritesRepository` is now required on `PlantListScreen`, the whole
+project fails to compile unless `HomeScreen` also gains a required `favoritesRepository` field
+and threads it into its `PlantListScreen(...)` call — and `main.dart`'s `HomeScreen(...)` call
+(from Task 3) must pass `widget.favoritesRepository` through. This task's **Files** therefore
+also cover `lib/screens/home_screen.dart`, `lib/main.dart`, and `test/screens/home_screen_test.dart`
+(update every existing `HomeScreen(...)` construction there to also pass
+`favoritesRepository: favRepo`, same setup pattern as the other two test files). Task 6 only
+adds the Favorites tile and dark-mode toggle *UI* on top of this already-threaded param.
+
 Add to `test/screens/plant_list_screen_test.dart`:
 
 ```dart
@@ -496,7 +521,7 @@ testWidgets('tapping the favorite icon marks a plant as favorite', (tester) asyn
   await tester.pumpAndSettle();
   expect(favRepo.isFavorite('tomato'), isFalse);
 
-  await tester.tap(find.byIcon(Icons.favorite_border));
+  await tester.runAsync(() => tester.tap(find.byIcon(Icons.favorite_border)));
   await tester.pump();
   expect(favRepo.isFavorite('tomato'), isTrue);
 });
@@ -520,7 +545,7 @@ testWidgets('a favorite toggled on the detail screen still shows updated after p
   await tester.tap(find.text('Tomato'));
   await tester.pumpAndSettle();
 
-  await tester.tap(find.byIcon(Icons.favorite_border));
+  await tester.runAsync(() => tester.tap(find.byIcon(Icons.favorite_border)));
   await tester.pump();
 
   await tester.pageBack();
@@ -540,7 +565,7 @@ testWidgets('tapping the favorite icon marks the plant as favorite', (tester) as
   await tester.pumpAndSettle();
   expect(find.byIcon(Icons.favorite_border), findsOneWidget);
 
-  await tester.tap(find.byIcon(Icons.favorite_border));
+  await tester.runAsync(() => tester.tap(find.byIcon(Icons.favorite_border)));
   await tester.pump();
   expect(favRepo.isFavorite('tomato'), isTrue);
   expect(find.byIcon(Icons.favorite), findsOneWidget);
@@ -566,7 +591,10 @@ Expected: FAIL — neither screen accepts `favoritesRepository` yet.
 
 In `lib/screens/plant_list_screen.dart`: add required `favoritesRepository` field/param; give
 each `ListTile` a `trailing: IconButton(icon: Icon(widget.favoritesRepository.isFavorite(plant.id) ? Icons.favorite : Icons.favorite_border, color: widget.favoritesRepository.isFavorite(plant.id) ? Colors.red : null), onPressed: () { widget.favoritesRepository.setFavorite(plant.id, !widget.favoritesRepository.isFavorite(plant.id)); setState(() {}); })`;
-pass `favoritesRepository: widget.favoritesRepository` into the `PlantDetailScreen(...)` navigation call.
+make `onTap` an `async` callback that `await`s `Navigator.push(...)` (passing
+`favoritesRepository: widget.favoritesRepository` into the `PlantDetailScreen(...)` navigation
+call) and then, `if (mounted)`, calls `setState(() {})` — see the Global Constraints note on
+why popping back needs this to refresh the row's icon.
 
 In `lib/screens/plant_detail_screen.dart`: add required `favoritesRepository` field/param; add
 an `actions: [IconButton(...)]` to the loaded-state `AppBar` using the same icon/color/onPressed
@@ -574,15 +602,22 @@ pattern (reading/writing `plant.id`, calling `setState(() {})` after toggling �
 bool field needed since the icon is computed from `widget.favoritesRepository.isFavorite(plant.id)`
 at build time).
 
+In `lib/screens/home_screen.dart`: add required `favoritesRepository` field; pass
+`favoritesRepository: favoritesRepository` into the existing `PlantListScreen(...)` call.
+
+In `lib/main.dart`: update the `HomeScreen(repository: widget.repository)` call (from Task 3) to
+also pass `favoritesRepository: widget.favoritesRepository`.
+
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `flutter test test/screens/plant_list_screen_test.dart test/screens/plant_detail_screen_test.dart`
-Expected: all tests passed (existing + new).
+Run: `flutter test`
+Expected: the whole suite passes (existing + new) — `HomeScreen`'s signature change means every
+test file that constructs it must compile, not just the two named above.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add lib/screens/plant_list_screen.dart lib/screens/plant_detail_screen.dart test/screens/plant_list_screen_test.dart test/screens/plant_detail_screen_test.dart
+git add lib/screens/plant_list_screen.dart lib/screens/plant_detail_screen.dart lib/screens/home_screen.dart lib/main.dart test/screens/plant_list_screen_test.dart test/screens/plant_detail_screen_test.dart test/screens/home_screen_test.dart
 git commit -m "Add favorite toggle to PlantListScreen and PlantDetailScreen"
 ```
 
@@ -660,7 +695,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Tomato'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.favorite));
+    await tester.runAsync(() => tester.tap(find.byIcon(Icons.favorite)));
     await tester.pump();
     expect(find.text('Tomato'), findsNothing);
     expect(find.text('No favorites yet.'), findsOneWidget);
@@ -717,15 +752,17 @@ git commit -m "Add FavoritesScreen"
 - Modify: `lib/screens/home_screen.dart`, `lib/main.dart`, `test/screens/home_screen_test.dart`
 
 **Interfaces:**
-- Consumes: `FavoritesRepository` (Task 1), `FavoritesScreen` (Task 5), `PlantListScreen`
-  (Task 4's signature), `FirstSeedApp`'s `ThemeMode`/callback shape (Task 3).
-- Produces: `HomeScreen({required PlantRepository repository, required FavoritesRepository favoritesRepository, required bool isDarkMode, required ValueChanged<bool> onDarkModeChanged})`.
+- Consumes: `FavoritesScreen` (Task 5); `HomeScreen`'s existing `favoritesRepository` field
+  (already added in Task 4, to unblock that task's build — see its Ruling); `FirstSeedApp`'s
+  `ThemeMode`/callback shape (Task 3).
+- Produces: `HomeScreen` gains 2 more required params on top of Task 4's:
+  `required bool isDarkMode, required ValueChanged<bool> onDarkModeChanged`.
 
 - [ ] **Step 1: Update the existing tests and add new ones**
 
-In `test/screens/home_screen_test.dart`: add the same `HiveTestEnv`/`FavoritesRepository` setup
-pattern as Task 5's test files; update **every** existing `HomeScreen(...)` construction to also
-pass `favoritesRepository: favRepo, isDarkMode: false, onDarkModeChanged: (_) {}`.
+In `test/screens/home_screen_test.dart`: the `HiveTestEnv`/`FavoritesRepository` setup and
+`favoritesRepository: favRepo` argument already exist from Task 4 — update **every** existing
+`HomeScreen(...)` construction to also pass `isDarkMode: false, onDarkModeChanged: (_) {}`.
 
 Add:
 
@@ -763,16 +800,16 @@ Expected: FAIL — `HomeScreen` doesn't accept the new params yet.
 
 - [ ] **Step 3: Implement**
 
-In `lib/screens/home_screen.dart`: add the 4 new required params; add an `IconButton` to
-`_HeaderBanner` (pass `isDarkMode`/`onDarkModeChanged` into it, or keep it in `HomeScreen.build`
-directly via a `Stack`/`Row` over the banner — implementer's call) showing
+In `lib/screens/home_screen.dart`: add the 2 new required params (`isDarkMode`,
+`onDarkModeChanged`); add an `IconButton` to `_HeaderBanner` (pass `isDarkMode`/
+`onDarkModeChanged` into it, or keep it in `HomeScreen.build` directly via a `Stack`/`Row` over
+the banner — implementer's call) showing
 `Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode, color: Colors.white)`, calling
 `onDarkModeChanged(!isDarkMode)` on tap. Add a 4th tile after the category loop: a
 `StaggeredFadeIn(index: 3, child: Card(ListTile(leading: CategoryBadge(icon: Icons.favorite, colors: const [Color(0xFFE57373), Color(0xFFB71C1C)]), title: const Text('Favorites'), onTap: () => Navigator.push(..., FavoritesScreen(repository: repository, favoritesRepository: favoritesRepository)))))`.
-Thread `favoritesRepository` into every `PlantListScreen(...)` construction already in this file.
 
-In `lib/main.dart`: update `HomeScreen(repository: widget.repository)` to
-`HomeScreen(repository: widget.repository, favoritesRepository: widget.favoritesRepository, isDarkMode: _themeMode == ThemeMode.dark, onDarkModeChanged: _setDarkMode)`.
+In `lib/main.dart`: update `HomeScreen(repository: widget.repository, favoritesRepository: widget.favoritesRepository)`
+(from Task 4) to also pass `isDarkMode: _themeMode == ThemeMode.dark, onDarkModeChanged: _setDarkMode`.
 
 - [ ] **Step 4: Run tests to verify they pass**
 
@@ -813,3 +850,10 @@ git commit -m "Add Favorites tile and dark-mode toggle to Home screen"
 - **Task ordering:** Task 4 adds `favoritesRepository` to `PlantDetailScreen`/`PlantListScreen`
   before Task 5 (`FavoritesScreen`) navigates into `PlantDetailScreen` with that same param, so
   tasks compile cleanly in numbered order (1→6) with no forward reference.
+- **Found and fixed during execution (Task 3/4):** both corrected in the Global Constraints
+  above and in every affected task's test code in this document: (1) real Hive I/O triggered
+  inside a `testWidgets` body, whether directly awaited or fired by a tap, hangs for the full
+  default timeout unless wrapped in `tester.runAsync(...)` — reproduced directly with a scratch
+  test before fixing; (2) `PlantListScreen`'s Review Focus item 1 scenario genuinely failed
+  before `onTap` was made to `await Navigator.push(...)` and rebuild on return — reproduced as
+  a real test failure, not just a theoretical risk.

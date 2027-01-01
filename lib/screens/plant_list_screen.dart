@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/plant_ui.dart';
+import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
 import '../models/plant.dart';
 import '../widgets/category_badge.dart';
@@ -12,10 +13,12 @@ class PlantListScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.category,
+    required this.favoritesRepository,
   });
 
   final PlantRepository repository;
   final String category;
+  final FavoritesRepository favoritesRepository;
 
   @override
   State<PlantListScreen> createState() => _PlantListScreenState();
@@ -91,16 +94,35 @@ class _PlantListScreenState extends State<PlantListScreen> {
                 ),
                 title: Text(plant.name),
                 subtitle: Text(plant.description),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => PlantDetailScreen(
-                      repository: widget.repository,
-                      plantId: plant.id,
-                      initialPlant: plant,
-                    ),
+                trailing: IconButton(
+                  icon: Icon(
+                    widget.favoritesRepository.isFavorite(plant.id) ? Icons.favorite : Icons.favorite_border,
+                    color: widget.favoritesRepository.isFavorite(plant.id) ? Colors.red : null,
                   ),
+                  onPressed: () {
+                    widget.favoritesRepository.setFavorite(
+                      plant.id,
+                      !widget.favoritesRepository.isFavorite(plant.id),
+                    );
+                    setState(() {});
+                  },
                 ),
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PlantDetailScreen(
+                        repository: widget.repository,
+                        plantId: plant.id,
+                        initialPlant: plant,
+                        favoritesRepository: widget.favoritesRepository,
+                      ),
+                    ),
+                  );
+                  // The favorite star may have been toggled on the detail
+                  // screen; rebuild so this row reflects it on return.
+                  if (mounted) setState(() {});
+                },
               ),
             ),
         ],

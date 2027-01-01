@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/plant_ui.dart';
+import '../data/favorites_repository.dart';
 import '../data/plant_repository.dart';
 import '../models/plant.dart';
 import '../widgets/category_badge.dart';
@@ -10,11 +11,13 @@ class PlantDetailScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.plantId,
+    required this.favoritesRepository,
     this.initialPlant,
   });
 
   final PlantRepository repository;
   final String plantId;
+  final FavoritesRepository favoritesRepository;
 
   /// When the caller already has the [Plant] in hand (e.g. from the list
   /// screen that navigated here), passing it in lets the badge render on
@@ -85,7 +88,24 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(plant.name)),
+      appBar: AppBar(
+        title: Text(plant.name),
+        actions: [
+          IconButton(
+            icon: Icon(
+              widget.favoritesRepository.isFavorite(plant.id) ? Icons.favorite : Icons.favorite_border,
+              color: widget.favoritesRepository.isFavorite(plant.id) ? Colors.red : null,
+            ),
+            onPressed: () {
+              widget.favoritesRepository.setFavorite(
+                plant.id,
+                !widget.favoritesRepository.isFavorite(plant.id),
+              );
+              setState(() {});
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         top: false,
         child: ListView(
