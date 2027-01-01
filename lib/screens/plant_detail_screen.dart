@@ -20,17 +20,29 @@ class PlantDetailScreen extends StatefulWidget {
 class _PlantDetailScreenState extends State<PlantDetailScreen> {
   Plant? _plant;
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
     super.initState();
-    widget.repository.getPlantById(widget.plantId).then((plant) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final plant = await widget.repository.getPlantById(widget.plantId);
       if (!mounted) return;
       setState(() {
         _plant = plant;
         _loading = false;
       });
-    });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
+    }
   }
 
   @override
@@ -39,6 +51,13 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
       return Scaffold(
         appBar: AppBar(title: const Text('Plant')),
         body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_error) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Plant')),
+        body: const Center(child: Text("Couldn't load plant.")),
       );
     }
 
@@ -52,17 +71,20 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(plant.name)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(plant.description, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: 16),
-          for (var i = 0; i < plant.steps.length; i++)
-            ListTile(
-              leading: CircleAvatar(child: Text('${i + 1}')),
-              title: Text(plant.steps[i]),
-            ),
-        ],
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(plant.description, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 16),
+            for (var i = 0; i < plant.steps.length; i++)
+              ListTile(
+                leading: CircleAvatar(child: Text('${i + 1}')),
+                title: Text(plant.steps[i]),
+              ),
+          ],
+        ),
       ),
     );
   }

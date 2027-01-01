@@ -32,6 +32,15 @@ void main() {
     expect(find.text('No plants yet in this category.'), findsOneWidget);
   });
 
+  testWidgets('shows an error message when loading plants fails', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => 'not valid json');
+    await tester.pumpWidget(MaterialApp(
+      home: PlantListScreen(repository: repo, category: 'vegetable'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't load plants."), findsOneWidget);
+  });
+
   testWidgets('tapping a plant navigates to its detail screen', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(

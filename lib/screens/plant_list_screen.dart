@@ -22,17 +22,29 @@ class PlantListScreen extends StatefulWidget {
 class _PlantListScreenState extends State<PlantListScreen> {
   List<Plant>? _plants;
   bool _loading = true;
+  bool _error = false;
 
   @override
   void initState() {
     super.initState();
-    widget.repository.getPlantsByCategory(widget.category).then((plants) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final plants = await widget.repository.getPlantsByCategory(widget.category);
       if (!mounted) return;
       setState(() {
         _plants = plants;
         _loading = false;
       });
-    });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = true;
+        _loading = false;
+      });
+    }
   }
 
   @override
@@ -43,6 +55,13 @@ class _PlantListScreenState extends State<PlantListScreen> {
       return Scaffold(
         appBar: AppBar(title: Text(title)),
         body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_error) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: const Center(child: Text("Couldn't load plants.")),
       );
     }
 

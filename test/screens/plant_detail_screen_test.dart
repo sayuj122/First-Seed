@@ -26,6 +26,27 @@ void main() {
     expect(find.text('Harvest in 60-80 days'), findsOneWidget);
   });
 
+  testWidgets('wraps the loaded guide in a SafeArea so the last step clears system bars', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'tomato'),
+    ));
+    await tester.pumpAndSettle();
+    expect(
+      find.ancestor(of: find.byType(ListView), matching: find.byType(SafeArea)),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('shows an error message when loading the plant fails', (tester) async {
+    final repo = PlantRepository(jsonLoader: () async => 'not valid json');
+    await tester.pumpWidget(MaterialApp(
+      home: PlantDetailScreen(repository: repo, plantId: 'tomato'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't load plant."), findsOneWidget);
+  });
+
   testWidgets('shows a not-found message for an unknown plant id', (tester) async {
     final repo = PlantRepository(jsonLoader: () async => samplePlantsJson);
     await tester.pumpWidget(MaterialApp(
