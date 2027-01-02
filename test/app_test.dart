@@ -32,10 +32,14 @@ void main() {
     );
   }
 
+  // The welcome screen's growing-plant icon loops its animation forever, so
+  // these tests use bounded pump() calls while it's on screen instead of
+  // pumpAndSettle(), which would never find a moment with no frames scheduled.
+
   testWidgets('shows the welcome screen first, with a Start planting button', (tester) async {
     final app = await tester.runAsync(buildApp);
     await tester.pumpWidget(app!);
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('First Seed'), findsOneWidget);
     expect(find.text('Start planting'), findsOneWidget);
     expect(find.text('Vegetables'), findsNothing);
@@ -44,10 +48,11 @@ void main() {
   testWidgets('full flow: welcome -> home -> category -> plant -> planting steps', (tester) async {
     final app = await tester.runAsync(buildApp);
     await tester.pumpWidget(app!);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     await tester.tap(find.text('Start planting'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Vegetables'), findsOneWidget);
 
     await tester.tap(find.text('Vegetables'));
@@ -63,7 +68,7 @@ void main() {
   testWidgets('starts in dark mode when SettingsRepository already says so', (tester) async {
     final app = await tester.runAsync(() => buildApp(startDarkMode: true));
     await tester.pumpWidget(app!);
-    await tester.pumpAndSettle();
+    await tester.pump();
     final widget = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(widget.themeMode, ThemeMode.dark);
   });

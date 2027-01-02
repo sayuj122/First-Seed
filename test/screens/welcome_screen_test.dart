@@ -5,7 +5,7 @@ import 'package:first_seed/data/favorites_repository.dart';
 import 'package:first_seed/data/plant_repository.dart';
 import 'package:first_seed/data/progress_repository.dart';
 import 'package:first_seed/screens/welcome_screen.dart';
-import 'package:first_seed/widgets/animated_plant_illustration.dart';
+import 'package:first_seed/widgets/growing_plant_icon.dart';
 import '../fixtures/sample_plants.dart';
 import '../helpers/hive_test_env.dart';
 
@@ -37,27 +37,31 @@ void main() {
     );
   }
 
+  // The welcome screen's growing-plant icon loops its animation forever, so
+  // these tests use bounded pump() calls instead of pumpAndSettle(), which
+  // would never find a moment with no frames scheduled.
+
   testWidgets('shows the First Seed title', (tester) async {
     await tester.pumpWidget(buildScreen());
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('First Seed'), findsOneWidget);
   });
 
-  testWidgets('shows the animated plant illustration', (tester) async {
+  testWidgets('shows the growing plant icon animation', (tester) async {
     await tester.pumpWidget(buildScreen());
-    await tester.pumpAndSettle();
-    expect(find.byType(AnimatedPlantIllustration), findsOneWidget);
+    await tester.pump();
+    expect(find.byType(GrowingPlantIcon), findsOneWidget);
   });
 
   testWidgets('shows a Start planting button', (tester) async {
     await tester.pumpWidget(buildScreen());
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('Start planting'), findsOneWidget);
   });
 
   testWidgets('tapping the login icon shows a coming-soon message, not a real login', (tester) async {
     await tester.pumpWidget(buildScreen());
-    await tester.pumpAndSettle();
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.login));
     await tester.pump();
     expect(find.text('Login coming soon!'), findsOneWidget);
@@ -65,9 +69,10 @@ void main() {
 
   testWidgets('tapping Start planting navigates to the existing Home screen', (tester) async {
     await tester.pumpWidget(buildScreen());
-    await tester.pumpAndSettle();
+    await tester.pump();
     await tester.tap(find.text('Start planting'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Vegetables'), findsOneWidget);
     expect(find.text('Favorites'), findsOneWidget);
   });
